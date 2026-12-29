@@ -1,4 +1,4 @@
-use oculus_keyring::vault::{session_opened, signing_in};
+use orbylis_keyring::vault::{session_opened, signing_in};
 
 const UID: u32 = 1234;
 

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public class Passkeys.OfferDialog : Granite.MessageDialog {
@@ -19,7 +19,7 @@ public class Passkeys.OfferDialog : Granite.MessageDialog {
             // The secondary text is read as markup, which the product name's "&" is not
             secondary_text: Markup.escape_text (
                 _("Mauborgne Cloud Backup & Sync keeps your passkeys and saved passwords with you:")),
-            image_icon: new ThemedIcon ("com.oculusdesktop.keyring.mauborgne"),
+            image_icon: new ThemedIcon ("org.orbylis.keyring.mauborgne"),
             buttons: Gtk.ButtonsType.NONE
         );
         this.parent_window = parent_window;

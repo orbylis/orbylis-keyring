@@ -1,11 +1,11 @@
-//! See `oculus_keyring::passkey`.
+//! See `orbylis_keyring::passkey`.
 
 use std::{
     io::{self, Write},
     process::ExitCode,
 };
 
-use oculus_keyring::{
+use orbylis_keyring::{
     passkey::{self, Peer, Service},
     tpm::{Result, Tpm},
 };
@@ -41,7 +41,7 @@ fn main() -> ExitCode {
     match serve() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("oculus-passkey: {error}");
+            eprintln!("orbylis-passkey: {error}");
             ExitCode::FAILURE
         }
     }

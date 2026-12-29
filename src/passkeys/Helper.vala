@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // The client of the root TPM helper (helper/src/passkey.rs), which has PolicyKit ask for the password or PIN
 public class Passkeys.Helper : Object {
-    public const string SOCKET = "/run/oculus-passkey.sock";
+    public const string SOCKET = "/run/orbylis-passkey.sock";
 
     public string socket_path { get; construct; }
 

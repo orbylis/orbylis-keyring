@@ -1,9 +1,9 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-// oculus-passkeys, started by D-Bus when the portal first calls
+// orbylis-passkeys, started by D-Bus when the portal first calls
 public static int main (string[] args) {
     Intl.setlocale (LocaleCategory.ALL, "");
     // Without a display, only what needs no dialog works
@@ -17,7 +17,7 @@ public static int main (string[] args) {
         (connection) => {
             var authenticator = new Passkeys.Authenticator (new Passkeys.Store (), new Passkeys.Helper ());
             var flow = new Passkeys.Flow (authenticator);
-            flow.sync = new Passkeys.CloudSync (connection, new Settings ("com.oculusdesktop.keyring"));
+            flow.sync = new Passkeys.CloudSync (connection, new Settings ("org.orbylis.keyring"));
             flow.mauborgne = new Passkeys.Mauborgne (connection);
             try {
                 connection.register_object (Passkeys.CloudSync.OBJECT_PATH, flow.sync);

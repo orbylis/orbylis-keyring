@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // One passkey held on this computer, as it is kept in the login keyring. The keyring manager reads these too.
 public class Passkeys.Passkey : Object {
-    public const string SCHEMA = "com.oculusdesktop.Passkey";
+    public const string SCHEMA = "org.orbylis.Passkey";
 
     public string site { get; set; default = ""; }
     // In base64url

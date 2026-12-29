@@ -1,16 +1,16 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /* Whether passkeys and passwords are kept in Mauborgne: the one setting, the offer to turn it on, and turning it on,
- * which installs Mauborgne if need be. The keyring app and Oculus Web switch it through here. */
-[DBus (name = "com.oculusdesktop.KeyringCloudSync1")]
+ * which installs Mauborgne if need be. The keyring app and Orbylis Web switch it through here. */
+[DBus (name = "org.orbylis.KeyringCloudSync1")]
 public class Passkeys.CloudSync : Object {
-    public const string BUS_NAME = "com.oculusdesktop.KeyringCloudSync";
-    public const string OBJECT_PATH = "/com/oculusdesktop/KeyringCloudSync";
-    private const string SOFTWARE = "com.oculusdesktop.software";
-    private const string WEB = "com.oculusdesktop.web";
+    public const string BUS_NAME = "org.orbylis.KeyringCloudSync";
+    public const string OBJECT_PATH = "/org/orbylis/KeyringCloudSync";
+    private const string SOFTWARE = "org.orbylis.software";
+    private const string WEB = "org.orbylis.web";
     private const string SKIPPED = "mauborgne-offer-skipped";
     private const string SYNC = "mauborgne-sync";
 
@@ -43,14 +43,14 @@ public class Passkeys.CloudSync : Object {
         changed.add ("{sv}", "Enabled", new Variant.boolean (enabled));
         try {
             bus.emit_signal (null, OBJECT_PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                             new Variant ("(sa{sv}@as)", "com.oculusdesktop.KeyringCloudSync1", changed,
+                             new Variant ("(sa{sv}@as)", "org.orbylis.KeyringCloudSync1", changed,
                                           new Variant.strv ({})));
         } catch (GLib.Error e) {
             warning ("Could not tell of the change: %s", e.message);
         }
     }
 
-    // The keyring app and the system's own programs, and of the apps in a sandbox only Oculus Web
+    // The keyring app and the system's own programs, and of the apps in a sandbox only Orbylis Web
     [DBus (visible = false)]
     public async void check_caller (string sender) throws GLib.Error {
         var reply = yield bus.call (
@@ -169,7 +169,7 @@ public class Passkeys.CloudSync : Object {
 
     private Gtk.Dialog message (string parent_window, string title, string text) {
         var dialog = new Granite.MessageDialog.with_image_from_icon_name (
-            title, text, "com.oculusdesktop.keyring.mauborgne", Gtk.ButtonsType.CLOSE
+            title, text, "org.orbylis.keyring.mauborgne", Gtk.ButtonsType.CLOSE
         );
         ((Gtk.Widget) dialog).realize ();
         var surface = dialog.get_surface () as Gdk.Wayland.Toplevel;
@@ -184,7 +184,7 @@ public class Passkeys.CloudSync : Object {
     private async bool enable (string parent_window, Cancellable? cancellable) throws GLib.Error {
         // Software installs Mauborgne and has the person allow what it asks, if that is still to do
         var reply = yield bus.call (
-            SOFTWARE, "/com/oculusdesktop/software", SOFTWARE, "InstallWithAccess",
+            SOFTWARE, "/org/orbylis/software", SOFTWARE, "InstallWithAccess",
             new Variant ("(ss)", Mauborgne.APP_ID, parent_window), new VariantType ("(s)"),
             DBusCallFlags.NONE, int.MAX, cancellable
         );

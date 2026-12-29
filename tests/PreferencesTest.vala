@@ -1,6 +1,6 @@
 // The preferences, against a stand-in for the sync service on the private bus
 
-[DBus (name = "com.oculusdesktop.KeyringCloudSync1")]
+[DBus (name = "org.orbylis.KeyringCloudSync1")]
 public class FakeSync : Object {
     private bool on = false;
     public bool enabled { get { return on; } }
@@ -23,10 +23,10 @@ private void the_switch_follows_the_service () {
     try {
         var bus = Bus.get_sync (BusType.SESSION);
         var service = new FakeSync ();
-        var id = bus.register_object ("/com/oculusdesktop/KeyringCloudSync", service);
+        var id = bus.register_object ("/org/orbylis/KeyringCloudSync", service);
         bus.call_sync (
             "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
-            new Variant ("(su)", "com.oculusdesktop.KeyringCloudSync", (uint32) 4), null, DBusCallFlags.NONE, -1
+            new Variant ("(su)", "org.orbylis.KeyringCloudSync", (uint32) 4), null, DBusCallFlags.NONE, -1
         );
 
         var window = new Gtk.Window ();

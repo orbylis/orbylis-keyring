@@ -1,4 +1,4 @@
-//! A C interface over libwebauthn (`oculus-webauthn.h`). Each ceremony runs on its own thread and reports through one
+//! A C interface over libwebauthn (`orbylis-webauthn.h`). Each ceremony runs on its own thread and reports through one
 //! callback; the answers to its questions come in from the caller's thread.
 
 mod ceremony;
@@ -71,7 +71,7 @@ unsafe fn text(s: *const c_char) -> String {
 /// # Safety
 /// The strings are NUL-terminated, and `callback` may be called with `data` until the "done" event.
 #[no_mangle]
-pub unsafe extern "C" fn oculus_webauthn_new(
+pub unsafe extern "C" fn orbylis_webauthn_new(
     phone: c_int,
     create: c_int,
     origin: *const c_char,
@@ -90,35 +90,35 @@ pub unsafe extern "C" fn oculus_webauthn_new(
 }
 
 /// # Safety
-/// `ceremony` came from oculus_webauthn_new and was not freed; `pin` is NUL-terminated.
+/// `ceremony` came from orbylis_webauthn_new and was not freed; `pin` is NUL-terminated.
 #[no_mangle]
-pub unsafe extern "C" fn oculus_webauthn_send_pin(ceremony: *mut Ceremony, pin: *const c_char) {
+pub unsafe extern "C" fn orbylis_webauthn_send_pin(ceremony: *mut Ceremony, pin: *const c_char) {
     unsafe { (*ceremony).send_pin(&text(pin)) }
 }
 
 /// # Safety
-/// `ceremony` came from oculus_webauthn_new and was not freed.
+/// `ceremony` came from orbylis_webauthn_new and was not freed.
 #[no_mangle]
-pub unsafe extern "C" fn oculus_webauthn_choose(ceremony: *mut Ceremony, index: c_uint) {
+pub unsafe extern "C" fn orbylis_webauthn_choose(ceremony: *mut Ceremony, index: c_uint) {
     unsafe { (*ceremony).choose(index as usize) }
 }
 
 /// # Safety
-/// As oculus_webauthn_choose.
+/// As orbylis_webauthn_choose.
 #[no_mangle]
-pub unsafe extern "C" fn oculus_webauthn_cancel(ceremony: *mut Ceremony) {
+pub unsafe extern "C" fn orbylis_webauthn_cancel(ceremony: *mut Ceremony) {
     unsafe { (*ceremony).cancel() }
 }
 
 /// # Safety
-/// As oculus_webauthn_choose; the pointer is not used afterwards.
+/// As orbylis_webauthn_choose; the pointer is not used afterwards.
 #[no_mangle]
-pub unsafe extern "C" fn oculus_webauthn_free(ceremony: *mut Ceremony) {
+pub unsafe extern "C" fn orbylis_webauthn_free(ceremony: *mut Ceremony) {
     drop(unsafe { Box::from_raw(ceremony) });
 }
 
 #[no_mangle]
-pub extern "C" fn oculus_webauthn_has_bluetooth() -> c_int {
+pub extern "C" fn orbylis_webauthn_has_bluetooth() -> c_int {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
     runtime.map(|runtime| c_int::from(runtime.block_on(libwebauthn::transport::ble::is_available()))).unwrap_or(0)
 }

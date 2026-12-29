@@ -1,5 +1,5 @@
 [package]
-name = "oculus-webauthn"
+name = "orbylis-webauthn"
 version = "27.0.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
@@ -8,11 +8,11 @@ publish = false
 # A C interface over libwebauthn, for the passkey service: security keys and phones
 
 [lib]
-name = "oculuswebauthn"
+name = "orbyliswebauthn"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Ours in Fedora: packages/specs/oculus-rust-libwebauthn
+# Ours in Fedora: packages/specs/orbylis-rust-libwebauthn
 libwebauthn = "=0.11.0"
 futures = "0.3"
 serde_json = "1"

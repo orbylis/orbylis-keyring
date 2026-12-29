@@ -1,4 +1,4 @@
-// The unlock prompt against a stand-in for the `oculus-keyring hold` socket and a stand-in systemctl
+// The unlock prompt against a stand-in for the `orbylis-keyring hold` socket and a stand-in systemctl
 
 private Keyring.UnlockApp app;
 private string run_dir;
@@ -157,7 +157,7 @@ public static int main (string[] args) {
         FileUtils.set_contents (systemctl, "#!/bin/sh\necho \"$@\" >> '%s'\n".printf (systemctl_log));
         FileUtils.chmod (systemctl, 0700);
         Environment.set_variable ("PATH", run_dir + ":" + Environment.get_variable ("PATH"), true);
-        Environment.set_variable ("OCULUS_KEYRING_RUN_DIR", run_dir, true);
+        Environment.set_variable ("ORBYLIS_KEYRING_RUN_DIR", run_dir, true);
     } catch (Error e) {
         error ("%s", e.message);
     }

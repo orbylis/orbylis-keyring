@@ -1,21 +1,21 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  *
  * Shown at login when the login password no longer opens the saved passwords. The work is done by the
- * `oculus-keyring hold` process the PAM hook left behind; this only asks and passes the answer on.
+ * `orbylis-keyring hold` process the PAM hook left behind; this only asks and passes the answer on.
  */
 
 public class Keyring.UnlockApp : Gtk.Application {
     private string run_dir;
 
     public UnlockApp () {
-        Object (application_id: "com.oculusdesktop.keyring.unlock", flags: ApplicationFlags.DEFAULT_FLAGS);
+        Object (application_id: "org.orbylis.keyring.unlock", flags: ApplicationFlags.DEFAULT_FLAGS);
     }
 
     construct {
-        var dir = Environment.get_variable ("OCULUS_KEYRING_RUN_DIR");
-        run_dir = dir ?? "/run/oculus-keyring/%u".printf ((uint) Posix.getuid ());
+        var dir = Environment.get_variable ("ORBYLIS_KEYRING_RUN_DIR");
+        run_dir = dir ?? "/run/orbylis-keyring/%u".printf ((uint) Posix.getuid ());
     }
 
     protected override void startup () {
@@ -51,7 +51,7 @@ public class Keyring.UnlockApp : Gtk.Application {
         var dialog = new Granite.MessageDialog (
             _("Enter your previous password"),
             _("Your login password has changed, but your saved passwords are still locked with the previous one."),
-            new ThemedIcon ("com.oculusdesktop.keyring"),
+            new ThemedIcon ("org.orbylis.keyring"),
             Gtk.ButtonsType.NONE
         );
         var forgot = dialog.add_button (_("Forgot Password…"), Gtk.ResponseType.REJECT);
@@ -106,7 +106,7 @@ public class Keyring.UnlockApp : Gtk.Application {
         var confirm = new Granite.MessageDialog (
             _("Start a new keyring?"),
             _("Apps will ask you to sign in again. Your old keyring is kept in your home folder."),
-            new ThemedIcon ("com.oculusdesktop.keyring"),
+            new ThemedIcon ("org.orbylis.keyring"),
             Gtk.ButtonsType.CANCEL
         ) {
             transient_for = parent,
@@ -126,7 +126,7 @@ public class Keyring.UnlockApp : Gtk.Application {
         var dialog = new Granite.MessageDialog (
             _("Your saved passwords can’t be opened on this computer"),
             _("They were protected by a security chip that has since been reset or replaced. You can start a new keyring; the old one is kept in your home folder."),
-            new ThemedIcon ("com.oculusdesktop.keyring"),
+            new ThemedIcon ("org.orbylis.keyring"),
             Gtk.ButtonsType.NONE
         );
         var later = dialog.add_button (_("Not Now"), Gtk.ResponseType.CANCEL);

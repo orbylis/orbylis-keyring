@@ -1,8 +1,8 @@
-//! `/usr/libexec/oculus-pin`: PIN sign-in. One connection to `oculus-pin.socket` starts one instance, with the
+//! `/usr/libexec/orbylis-pin`: PIN sign-in. One connection to `orbylis-pin.socket` starts one instance, with the
 //! connection as stdin and stdout.
 //!
 //! The PIN authorises a decryption key inside the TPM, and the account password is encrypted to that key.
-//! `pam_oculus_pin.so`, used by the login screen and lock screen only, turns a PIN back into the password; homed,
+//! `pam_orbylis_pin.so`, used by the login screen and lock screen only, turns a PIN back into the password; homed,
 //! `pam_unix` and the keyring see an ordinary sign-in. Because encrypting needs only the public half, a new password can
 //! be stored without the PIN.
 //!
@@ -31,10 +31,10 @@ use std::{
     process::{Command, ExitCode, Stdio},
 };
 
-use oculus_keyring::tpm::{Tpm, write_private};
+use orbylis_keyring::tpm::{Tpm, write_private};
 use zeroize::Zeroizing;
 
-const STATE_DIR: &str = "/var/lib/oculus-pin";
+const STATE_DIR: &str = "/var/lib/orbylis-pin";
 /// Wrong PINs in a row before the PIN is turned off until the password is used.
 const MAX_FAILURES: u32 = 5;
 const PIN_LENGTH: std::ops::RangeInclusive<usize> = 4..=12;
@@ -465,7 +465,7 @@ fn serve() -> Result<()> {
     let mut request = Zeroizing::new(Vec::with_capacity(4096));
     io::stdin().take(4096).read_to_end(&mut request)?;
     let answer = handle(&request, peer).unwrap_or_else(|error| {
-        eprintln!("oculus-pin: {error}");
+        eprintln!("orbylis-pin: {error}");
         reply("error")
     });
     io::stdout().write_all(&answer)?;
@@ -477,7 +477,7 @@ fn main() -> ExitCode {
     match serve() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("oculus-pin: {error}");
+            eprintln!("orbylis-pin: {error}");
             ExitCode::FAILURE
         }
     }
@@ -489,7 +489,7 @@ mod tests {
 
     const PASSWORD: &[u8] = b"correct horse";
     // crypt(3) of PASSWORD
-    const HASH: &str = "$6$oculuspintest$";
+    const HASH: &str = "$6$orbylispintest$";
 
     fn test_account() -> Account {
         let password = CString::new(PASSWORD).unwrap();

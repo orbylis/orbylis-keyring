@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public class Keyring.Application : Gtk.Application {
     public Application () {
-        Object (application_id: "com.oculusdesktop.keyring", flags: ApplicationFlags.DEFAULT_FLAGS);
+        Object (application_id: "org.orbylis.keyring", flags: ApplicationFlags.DEFAULT_FLAGS);
     }
 
     protected override void startup () {
@@ -34,7 +34,7 @@ public class Keyring.Application : Gtk.Application {
         }
 
         var window = new MainWindow (this);
-        var settings = new Settings ("com.oculusdesktop.keyring");
+        var settings = new Settings ("org.orbylis.keyring");
         settings.bind ("window-width", window, "default-width", SettingsBindFlags.DEFAULT);
         settings.bind ("window-height", window, "default-height", SettingsBindFlags.DEFAULT);
         if (settings.get_boolean ("window-maximized")) {

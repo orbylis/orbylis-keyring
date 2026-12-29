@@ -441,7 +441,7 @@ private void answers (Variant reply, uint code, string key, string? value = null
 }
 
 private void the_portal_is_served () {
-    const string WEB = "com.oculusdesktop.web";
+    const string WEB = "org.orbylis.web";
     try {
         answers (portal_call (portal, "CreateCredential", create_parameters (WEB)), 0, "registration_response_json");
         answers (portal_call (portal, "GetCredential", get_parameters (WEB)), 0, "authentication_response_json");
@@ -489,7 +489,7 @@ private void closing_the_request_cancels () {
             portal.call.begin (
                 Passkeys.Service.BUS_NAME, Passkeys.Service.OBJECT_PATH,
                 "org.freedesktop.handler.portal.experimental.Credential", method,
-                creating ? create_parameters ("com.oculusdesktop.web") : get_parameters ("com.oculusdesktop.web"),
+                creating ? create_parameters ("org.orbylis.web") : get_parameters ("org.orbylis.web"),
                 null, DBusCallFlags.NONE, -1, null, (object, res) => result = res
             );
             wait_for (() => helper.waiting == waiting + 1);

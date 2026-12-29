@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 public class Keyring.MainWindow : Gtk.ApplicationWindow {
@@ -113,7 +113,7 @@ public class Keyring.MainWindow : Gtk.ApplicationWindow {
 
         empty_placeholder = new Granite.Placeholder (_("No saved passwords")) {
             description = _("Passwords that apps save for you appear here."),
-            icon = new ThemedIcon ("com.oculusdesktop.keyring")
+            icon = new ThemedIcon ("org.orbylis.keyring")
         };
 
         var no_results = new Granite.Placeholder (_("No passwords found")) {
@@ -157,7 +157,7 @@ public class Keyring.MainWindow : Gtk.ApplicationWindow {
         };
         child = paned;
         titlebar = new Gtk.Grid () { visible = false };
-        new Settings ("com.oculusdesktop.keyring").bind ("sidebar-width", paned, "position", SettingsBindFlags.DEFAULT);
+        new Settings ("org.orbylis.keyring").bind ("sidebar-width", paned, "position", SettingsBindFlags.DEFAULT);
 
         var search_action = new SimpleAction ("search", null);
         search_action.activate.connect (() => search_entry.grab_focus ());

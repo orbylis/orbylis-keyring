@@ -81,7 +81,7 @@ public class FakeMauborgne : Object {
     }
 }
 
-[DBus (name = "com.oculusdesktop.software")]
+[DBus (name = "org.orbylis.software")]
 public class FakeSoftware : Object {
     [DBus (visible = false)]
     public GenericArray<string> calls = new GenericArray<string> ();
@@ -153,12 +153,12 @@ private uint[] registered;
 private void fake_services () {
     mauborgne = new FakeMauborgne ();
     software = new FakeSoftware ();
-    settings = new Settings ("com.oculusdesktop.keyring");
+    settings = new Settings ("org.orbylis.keyring");
     settings.reset ("mauborgne-sync");
     settings.reset ("mauborgne-offer-skipped");
     try {
         registered += portal.register_object (PATH, mauborgne);
-        registered += portal.register_object ("/com/oculusdesktop/software", software);
+        registered += portal.register_object ("/org/orbylis/software", software);
     } catch (IOError e) {
         error ("%s", e.message);
     }
@@ -315,18 +315,18 @@ private void the_switch_is_on_the_bus () {
         proc = DirUtils.make_tmp ("sync-XXXXXX");
         var id = bus.register_object (Passkeys.CloudSync.OBJECT_PATH, (Passkeys.CloudSync) sync);
         var set = finish ((done) => portal.call.begin (
-            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "com.oculusdesktop.KeyringCloudSync1", "SetEnabled",
+            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "org.orbylis.KeyringCloudSync1", "SetEnabled",
             new Variant ("(bs)", true, ""), new VariantType ("(b)"), DBusCallFlags.NONE, -1, null, done
         ));
         assert_true (portal.call.end (set).get_child_value (0).get_boolean ());
 
-        // Another app in a sandbox may not; Oculus Web may
+        // Another app in a sandbox may not; Orbylis Web may
         sync.proc = proc;
         var info = Path.build_filename (proc, "%d".printf (Posix.getpid ()), "root", ".flatpak-info");
         DirUtils.create_with_parents (Path.get_dirname (info), 0700);
         FileUtils.set_contents (info, "[Application]\nname=org.example.Other\n");
         var refused = finish ((done) => portal.call.begin (
-            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "com.oculusdesktop.KeyringCloudSync1", "SetEnabled",
+            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "org.orbylis.KeyringCloudSync1", "SetEnabled",
             new Variant ("(bs)", false, ""), new VariantType ("(b)"), DBusCallFlags.NONE, -1, null, done
         ));
         try {
@@ -337,9 +337,9 @@ private void the_switch_is_on_the_bus () {
         }
         assert_true (sync.enabled);
 
-        FileUtils.set_contents (info, "[Application]\nname=com.oculusdesktop.web\n");
+        FileUtils.set_contents (info, "[Application]\nname=org.orbylis.web\n");
         var off = finish ((done) => portal.call.begin (
-            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "com.oculusdesktop.KeyringCloudSync1", "SetEnabled",
+            bus.unique_name, Passkeys.CloudSync.OBJECT_PATH, "org.orbylis.KeyringCloudSync1", "SetEnabled",
             new Variant ("(bs)", false, ""), new VariantType ("(b)"), DBusCallFlags.NONE, -1, null, done
         ));
         assert_false (portal.call.end (off).get_child_value (0).get_boolean ());
@@ -362,7 +362,7 @@ private void sync_down (void* fixture) {
 
 void add_sync_tests (TestSuite passkeys) {
     try {
-        foreach (unowned var name in new string[] { NAME, "com.oculusdesktop.software" }) {
+        foreach (unowned var name in new string[] { NAME, "org.orbylis.software" }) {
             portal.call_sync (
                 "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
                 new Variant ("(su)", name, (uint32) 4), null, DBusCallFlags.NONE, -1

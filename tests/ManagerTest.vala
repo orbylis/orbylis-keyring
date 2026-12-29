@@ -332,7 +332,7 @@ public static int main (string[] args) {
     Granite.init ();
     try {
         claim_name ();
-        app = new Gtk.Application ("com.oculusdesktop.keyring.test", ApplicationFlags.NON_UNIQUE);
+        app = new Gtk.Application ("org.orbylis.keyring.test", ApplicationFlags.NON_UNIQUE);
         app.register ();
     } catch (Error e) {
         error ("%s", e.message);

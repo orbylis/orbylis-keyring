@@ -1,5 +1,5 @@
-//! `/usr/libexec/oculus-passkey`: the TPM keys behind the passkeys held on this computer. One connection to
-//! `oculus-passkey.socket` starts one instance, with the connection as stdin and stdout.
+//! `/usr/libexec/orbylis-passkey`: the TPM keys behind the passkeys held on this computer. One connection to
+//! `orbylis-passkey.socket` starts one instance, with the connection as stdin and stdout.
 //!
 //! A key's authorisation is derived from a secret only root can read, the user and the site, so its halves (which the
 //! user's keyring holds) are of no use without this service, and this service only uses them after PolicyKit has had the
@@ -33,9 +33,9 @@ use zeroize::Zeroizing;
 
 use crate::tpm::{Result, Tpm, write_private};
 
-pub const STATE_DIR: &str = "/var/lib/oculus-passkeys";
-const CREATE_ACTION: &str = "com.oculusdesktop.passkey.create";
-const USE_ACTION: &str = "com.oculusdesktop.passkey.use";
+pub const STATE_DIR: &str = "/var/lib/orbylis-passkeys";
+const CREATE_ACTION: &str = "org.orbylis.passkey.create";
+const USE_ACTION: &str = "org.orbylis.passkey.use";
 
 /// Who is at the other end of the connection.
 pub struct Peer {
@@ -58,7 +58,7 @@ pub struct Service {
 impl Service {
     pub fn handle(&self, request: &[u8], peer: &Peer) -> String {
         self.try_handle(request, peer).unwrap_or_else(|error| {
-            eprintln!("oculus-passkey: {error}");
+            eprintln!("orbylis-passkey: {error}");
             // TPM_RC_INTEGRITY for parameter 1: the key is not one this TPM can load
             let text = error.to_string().to_ascii_lowercase();
             if text.contains("(0x1df)") || text.contains("(0x000001df)") { "unusable" } else { "error" }.into()

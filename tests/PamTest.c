@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Tests of pam_oculus_pin. The module's source is included with its paths made relative, and each test runs in its own
+ * Tests of pam_orbylis_pin. The module's source is included with its paths made relative, and each test runs in its own
  * temporary directory. logind and PAM are the fakes below; sockets, processes and files are real.
  */
 
@@ -9,7 +9,7 @@
 #define RUNTIME_ROOT "run"
 #define AGENT_PATH "agent"
 
-#include "../pam/pam_oculus_pin.c"
+#include "../pam/pam_orbylis_pin.c"
 
 #include <gio/gio.h>
 #include <glib/gstdio.h>
@@ -154,7 +154,7 @@ typedef struct {
     char *previous;
     char *runtime;
     char *marker;
-    /* The fake oculus-pin */
+    /* The fake orbylis-pin */
     GSocket *server;
     GThread *thread;
     GCancellable *stop;
@@ -224,7 +224,7 @@ set_up (Fixture *f, gconstpointer data)
     g_assert_cmpint (g_chdir (f->directory), ==, 0);
 
     f->runtime = g_strdup_printf ("run/%u", (unsigned) getuid ());
-    f->marker = g_strconcat (f->runtime, "/oculus-remote-client", NULL);
+    f->marker = g_strconcat (f->runtime, "/orbylis-remote-client", NULL);
     g_assert_cmpint (g_mkdir_with_parents (f->runtime, 0700), ==, 0);
     /* The test's executable is the agent's, unless a test says otherwise */
     char *self = g_file_read_link ("/proc/self/exe", &error);
@@ -246,7 +246,7 @@ set_up (Fixture *f, gconstpointer data)
     f->unlock_length = sizeof "unlocked\0password" - 1;
     f->server = listen_on (SOCKET_PATH);
     f->stop = g_cancellable_new ();
-    f->thread = g_thread_new ("oculus-pin", serve, f);
+    f->thread = g_thread_new ("orbylis-pin", serve, f);
 }
 
 static void
@@ -399,7 +399,7 @@ refusals (Fixture *f, gconstpointer data)
     g_assert_null (pam.error);
 }
 
-/* Nothing is asked of oculus-pin, and nobody is prompted */
+/* Nothing is asked of orbylis-pin, and nobody is prompted */
 static void
 left_alone (Fixture *f, gconstpointer data)
 {

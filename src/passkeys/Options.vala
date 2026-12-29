@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // A page's PublicKeyCredentialCreationOptionsJSON or PublicKeyCredentialRequestOptionsJSON. It is the page's to write,

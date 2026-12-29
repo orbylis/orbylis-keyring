@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // What xdg-desktop-portal calls for its Credential portal (in place of credentialsd, whose bus name it has built in)
@@ -28,7 +28,7 @@ public class Passkeys.Service : Object {
     public const string BUS_NAME = "xyz.iinuwa.credentialsd.Credentials";
     public const string OBJECT_PATH = "/org/freedesktop/portal/desktop";
     // Apps trusted to say which site a page is: they can ask for any one
-    private const string[] BROWSERS = { "com.oculusdesktop.web" };
+    private const string[] BROWSERS = { "org.orbylis.web" };
 
     [DBus (name = "version")]
     public uint version { get { return 1; } }

@@ -132,9 +132,9 @@ fn a_key_signs_for_its_site_only() {
 
     // The prompt names the site and asks about this process
     let asked = fs::read_to_string(fixture.folder.path().join("asked")).unwrap();
-    assert!(asked.starts_with("--action-id com.oculusdesktop.passkey.create --process "), "{asked}");
+    assert!(asked.starts_with("--action-id org.orbylis.passkey.create --process "), "{asked}");
     assert!(asked.contains(&format!("{},", std::process::id())), "{asked}");
-    assert!(asked.contains("--action-id com.oculusdesktop.passkey.use"), "{asked}");
+    assert!(asked.contains("--action-id org.orbylis.passkey.use"), "{asked}");
     assert!(asked.contains("--detail site example.org"), "{asked}");
 }
 

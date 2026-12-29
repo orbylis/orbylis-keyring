@@ -3,7 +3,7 @@
 use std::process::Command;
 
 fn run(args: &[&str], kind: &str, user: &str) -> bool {
-    Command::new(env!("CARGO_BIN_EXE_oculus-keyring"))
+    Command::new(env!("CARGO_BIN_EXE_orbylis-keyring"))
         .args(args)
         .env("PAM_TYPE", kind)
         .env("PAM_USER", user)

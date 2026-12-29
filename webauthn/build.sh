@@ -6,5 +6,5 @@ output=$(realpath -m "$4")
 # From the folder itself, so that a package build's .cargo/config.toml there is found
 cd "$1"
 # The library's own name, which what links to it records
-cargo rustc --lib --crate-type cdylib --profile "$3" --target-dir "$2" -- -C link-arg=-Wl,-soname,liboculuswebauthn.so
-cp "$2/$3/liboculuswebauthn.so" "$output"
+cargo rustc --lib --crate-type cdylib --profile "$3" --target-dir "$2" -- -C link-arg=-Wl,-soname,liborbyliswebauthn.so
+cp "$2/$3/liborbyliswebauthn.so" "$output"

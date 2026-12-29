@@ -1,9 +1,9 @@
-//! Who has signed in with a password and not out again. oculus-app-services opens an app's vault without a prompt
+//! Who has signed in with a password and not out again. orbylis-app-services opens an app's vault without a prompt
 //! for them: its mark is `<dir>/<uid>`, in a folder only root reads or writes.
 //!
 //! The sign-in hook runs whether or not the password was right, so it only notes `<uid>.pending`. The session hook,
 //! which runs after the sign-in succeeded, turns that into the mark. The mark names the logind session, and counts
-//! only while that session lives, which oculus-app-services checks: nothing has to remove it, and a terminated
+//! only while that session lives, which orbylis-app-services checks: nothing has to remove it, and a terminated
 //! session would never get to run a closing hook anyway.
 
 use std::{
@@ -13,7 +13,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub const DIR: &str = "/run/oculus-vault";
+pub const DIR: &str = "/run/orbylis-vault";
 
 fn pending(dir: &Path, uid: u32) -> PathBuf {
     dir.join(format!("{uid}.pending"))

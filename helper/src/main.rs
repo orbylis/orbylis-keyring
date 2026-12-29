@@ -1,4 +1,4 @@
-//! `/usr/libexec/oculus-keyring`
+//! `/usr/libexec/orbylis-keyring`
 //!
 //! * `auth`: PAM auth hook (`pam_exec expose_authtok`), the login password on stdin. Moves the login keyring to a
 //!   TPM-sealed key, or notices that the password no longer opens it. Never makes a login fail.
@@ -22,10 +22,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use oculus_keyring::{vault, *};
+use orbylis_keyring::{vault, *};
 use zeroize::Zeroizing;
 
-const RUN_DIR: &str = "/run/oculus-keyring";
+const RUN_DIR: &str = "/run/orbylis-keyring";
 const LOGIN_HELPER: &str = "/usr/libexec/oo7-daemon-login";
 const HOLD_FOR: Duration = Duration::from_secs(300);
 
@@ -88,7 +88,7 @@ fn run_dir(uid: u32) -> PathBuf {
 
 fn set_state(uid: u32, state: &str) {
     if let Err(error) = write_private(&run_dir(uid).join("state"), state.as_bytes()) {
-        eprintln!("oculus-keyring: cannot record state: {error}");
+        eprintln!("orbylis-keyring: cannot record state: {error}");
     }
 }
 
@@ -140,7 +140,7 @@ async fn auth() -> Result<()> {
     }
     // Before anything that may end here. A fingerprint or automatic sign-in types no password.
     if let Err(error) = vault::signing_in(Path::new(vault::DIR), user.uid, !password.is_empty()) {
-        eprintln!("oculus-keyring: cannot note the sign-in: {error}");
+        eprintln!("orbylis-keyring: cannot note the sign-in: {error}");
     }
     if password.is_empty() {
         return Ok(());
@@ -294,7 +294,7 @@ async fn hold(args: &[String]) -> Result<()> {
 
     let input = read_stdin()?;
     let length = u32::from_le_bytes(input.get(..4).ok_or("short input")?.try_into()?) as usize;
-    let user_home = std::env::var("OCULUS_KEYRING_HOME").ok().map(PathBuf::from);
+    let user_home = std::env::var("ORBYLIS_KEYRING_HOME").ok().map(PathBuf::from);
     let held = Held {
         uid,
         paths: Paths::for_home(&match user_home {
@@ -343,7 +343,7 @@ async fn hold(args: &[String]) -> Result<()> {
         let command = String::from_utf8_lossy(&request[..newline]).into_owned();
         let payload = request.get(newline + 1..).unwrap_or_default();
         let (reply, finished) = held.handle(&command, payload).await.unwrap_or_else(|error| {
-            eprintln!("oculus-keyring: {error}");
+            eprintln!("orbylis-keyring: {error}");
             ("error", false)
         });
         if finished {
@@ -439,12 +439,12 @@ async fn main() -> ExitCode {
         Some("skip-pam-oo7") => {
             return if skip_pam_oo7().unwrap_or(false) { ExitCode::SUCCESS } else { ExitCode::FAILURE };
         }
-        _ => Err("usage: oculus-keyring auth|session|skip-pam-oo7|change".into()),
+        _ => Err("usage: orbylis-keyring auth|session|skip-pam-oo7|change".into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("oculus-keyring: {error}");
+            eprintln!("orbylis-keyring: {error}");
             ExitCode::FAILURE
         }
     }

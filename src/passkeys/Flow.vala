@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 // Resumes a waiting method once, from the main loop, however many ask for it. Each asking holds this until it has run.
@@ -66,7 +66,7 @@ public class Passkeys.Flow : Object {
     }
 
     protected virtual bool has_bluetooth () {
-        return OculusWebauthn.has_bluetooth ();
+        return OrbylisWebauthn.has_bluetooth ();
     }
 
     // Offers syncing if that is still to be asked; whether Mauborgne is to be used
@@ -109,7 +109,7 @@ public class Passkeys.Flow : Object {
         if (yield synced (parent_window, cancellable)) {
             if (options.attachment != "cross-platform") {
                 ways.add (new Way (Place.MAUBORGNE, new Choice (
-                    "Mauborgne", _("On all your computers and your phone"), "com.oculusdesktop.keyring.mauborgne"
+                    "Mauborgne", _("On all your computers and your phone"), "org.orbylis.keyring.mauborgne"
                 )));
                 in_mauborgne = true;
             }
@@ -196,7 +196,7 @@ public class Passkeys.Flow : Object {
         }
         foreach (var each in shared.data) {
             var way = new Way (Place.MAUBORGNE, new Choice (
-                each.user_name, _("%s, in Mauborgne").printf (each.user_name), "com.oculusdesktop.keyring.mauborgne"
+                each.user_name, _("%s, in Mauborgne").printf (each.user_name), "org.orbylis.keyring.mauborgne"
             ));
             way.credential_id = each.credential_id;
             ways.add (way);

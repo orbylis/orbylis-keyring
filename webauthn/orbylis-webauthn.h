@@ -19,16 +19,16 @@
  */
 #pragma once
 
-typedef void (*oculus_webauthn_callback) (const char *kind, const char *detail, void *data);
-typedef struct oculus_webauthn_ceremony oculus_webauthn_ceremony;
+typedef void (*orbylis_webauthn_callback) (const char *kind, const char *detail, void *data);
+typedef struct orbylis_webauthn_ceremony orbylis_webauthn_ceremony;
 
 /* phone: a phone by QR code, else a security key. create: register, else sign in. */
-oculus_webauthn_ceremony *oculus_webauthn_new (int phone, int create, const char *origin, const char *json,
-                                               oculus_webauthn_callback callback, void *data);
-void oculus_webauthn_send_pin (oculus_webauthn_ceremony *ceremony, const char *pin);
-void oculus_webauthn_choose (oculus_webauthn_ceremony *ceremony, unsigned int index);
-void oculus_webauthn_cancel (oculus_webauthn_ceremony *ceremony);
+orbylis_webauthn_ceremony *orbylis_webauthn_new (int phone, int create, const char *origin, const char *json,
+                                               orbylis_webauthn_callback callback, void *data);
+void orbylis_webauthn_send_pin (orbylis_webauthn_ceremony *ceremony, const char *pin);
+void orbylis_webauthn_choose (orbylis_webauthn_ceremony *ceremony, unsigned int index);
+void orbylis_webauthn_cancel (orbylis_webauthn_ceremony *ceremony);
 /* Only after "done" */
-void oculus_webauthn_free (oculus_webauthn_ceremony *ceremony);
+void orbylis_webauthn_free (orbylis_webauthn_ceremony *ceremony);
 /* Whether phones can be used: they need Bluetooth */
-int oculus_webauthn_has_bluetooth (void);
+int orbylis_webauthn_has_bluetooth (void);

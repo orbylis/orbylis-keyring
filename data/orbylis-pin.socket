@@ -2,7 +2,7 @@
 Description=PIN sign-in
 
 [Socket]
-ListenStream=/run/oculus-pin.sock
+ListenStream=/run/orbylis-pin.sock
 # The service checks who is asking (socket credentials)
 SocketMode=0666
 Accept=yes

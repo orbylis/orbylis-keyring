@@ -2,7 +2,7 @@
 Description=Passkeys held in the TPM
 
 [Socket]
-ListenStream=/run/oculus-passkey.sock
+ListenStream=/run/orbylis-passkey.sock
 # The service checks who is asking (socket credentials), and PolicyKit has the person confirm
 SocketMode=0666
 Accept=yes

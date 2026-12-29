@@ -1,18 +1,18 @@
 [Unit]
-Description=PIN sign-in request
+Description=Passkey request
 CollectMode=inactive-or-failed
 
 [Service]
-ExecStart=/usr/libexec/oculus-pin
+ExecStart=/usr/libexec/orbylis-passkey
 StandardInput=socket
 StandardOutput=socket
 StandardError=journal
-StateDirectory=oculus-pin
+StateDirectory=orbylis-passkeys
 StateDirectoryMode=0700
-RuntimeDirectory=oculus-pin/%i
+RuntimeDirectory=orbylis-passkey/%i
 RuntimeDirectoryMode=0700
-TimeoutStartSec=30
-RuntimeMaxSec=60
+# The person has this long to answer the prompt
+RuntimeMaxSec=180
 NoNewPrivileges=yes
 ProtectHome=yes
 ProtectSystem=strict

@@ -1,6 +1,6 @@
 use std::{collections::HashMap, fs};
 
-use oculus_keyring::*;
+use orbylis_keyring::*;
 use oo7::{Secret, file::UnlockedKeyring};
 
 const PASSWORD: &[u8] = b"login password";

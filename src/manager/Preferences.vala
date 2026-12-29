@@ -1,12 +1,12 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
-// The keyring's preferences. The choice to sync belongs to oculus-passkeys, which also installs Mauborgne for it.
+// The keyring's preferences. The choice to sync belongs to orbylis-passkeys, which also installs Mauborgne for it.
 public class Keyring.Preferences : Adw.Dialog {
-    private const string NAME = "com.oculusdesktop.KeyringCloudSync";
-    private const string PATH = "/com/oculusdesktop/KeyringCloudSync";
+    private const string NAME = "org.orbylis.KeyringCloudSync";
+    private const string PATH = "/org/orbylis/KeyringCloudSync";
     private const string MAUBORGNE = "io.github.jhaygood86.mauborgne.desktop";
 
     private Adw.SwitchRow sync_row;
@@ -70,7 +70,7 @@ public class Keyring.Preferences : Adw.Dialog {
     private async void connect_service () {
         try {
             proxy = yield new DBusProxy.for_bus (BusType.SESSION, DBusProxyFlags.NONE, null, NAME, PATH,
-                                                 "com.oculusdesktop.KeyringCloudSync1");
+                                                 "org.orbylis.KeyringCloudSync1");
         } catch (Error e) {
             warning ("Could not reach the sync service: %s", e.message);
             return;

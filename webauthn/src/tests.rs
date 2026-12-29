@@ -510,7 +510,7 @@ fn a_phone_needs_bluetooth() {
     let request =
         Request { phone: true, create: true, origin: "https://example.org".into(), json: registration("YWxpY2U", "preferred", "") };
     let running = Running { ceremony: start(Keys::Plugged, request, sink), events };
-    if oculus_webauthn_has_bluetooth() == 0 {
+    if orbylis_webauthn_has_bluetooth() == 0 {
         running.fails("no-bluetooth");
     } else {
         assert!(running.expect("qr").starts_with("FIDO:/"));
@@ -533,13 +533,13 @@ fn works_from_c() {
     let json = std::ffi::CString::new(registration("YWxpY2U", "discouraged", "")).unwrap();
     unsafe {
         let data = sender as *const _ as *mut c_void;
-        let ceremony = oculus_webauthn_new(0, 1, origin.as_ptr(), json.as_ptr(), collect, data);
+        let ceremony = orbylis_webauthn_new(0, 1, origin.as_ptr(), json.as_ptr(), collect, data);
         // Whatever keys this computer has, cancelling ends it
-        oculus_webauthn_send_pin(ceremony, std::ptr::null());
-        oculus_webauthn_choose(ceremony, 0);
-        oculus_webauthn_cancel(ceremony);
+        orbylis_webauthn_send_pin(ceremony, std::ptr::null());
+        orbylis_webauthn_choose(ceremony, 0);
+        orbylis_webauthn_cancel(ceremony);
         while events.recv_timeout(Duration::from_secs(20)).expect("an event") != "done" {}
-        oculus_webauthn_free(ceremony);
+        orbylis_webauthn_free(ceremony);
     }
 }
 

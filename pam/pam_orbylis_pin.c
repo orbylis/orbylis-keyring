@@ -1,15 +1,15 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * pam_oculus_pin: lets the PIN stand in for the password at the login screen and lock screen.
+ * pam_orbylis_pin: lets the PIN stand in for the password at the login screen and lock screen.
  *
  * For local screens only: never add it to a service that remote sign-ins use. It goes first in the auth stack, as
  *
- *     auth [success=ignore ignore=ignore default=die] pam_oculus_pin.so
+ *     auth [success=ignore ignore=ignore default=die] pam_orbylis_pin.so
  *
  * A service that remote callers can also reach (polkit-1: pkttyagent over SSH, or an RDP client in the graphical session)
  * adds the argument local-only. The PIN is then only taken when the caller is local, and the compositor has not said
- * that a remote desktop client is connected (it creates $XDG_RUNTIME_DIR/oculus-remote-client). Otherwise the module
+ * that a remote desktop client is connected (it creates $XDG_RUNTIME_DIR/orbylis-remote-client). Otherwise the module
  * does nothing, so whatever was typed is an ordinary, and wrong, password.
  *
  * The caller is the process that asked for authentication, the parent of the setuid polkit-agent-helper-1. It is local
@@ -17,9 +17,9 @@
  * service, which belongs to no session, so its user's graphical session has to be local instead. Nothing else without a
  * session is local, since anyone signed in remotely can start such a process (systemd-run --user pkttyagent).
  *
- * A helper started by polkit-agent-helper.socket (not enabled in Oculus Desktop) is a child of systemd, and is refused.
+ * A helper started by polkit-agent-helper.socket (not enabled in Orbylis Desktop) is a child of systemd, and is refused.
  *
- * The answer to the prompt is sent to oculus-pin (see helper/src/bin/oculus-pin.rs). A PIN comes back as the password,
+ * The answer to the prompt is sent to orbylis-pin (see helper/src/bin/orbylis-pin.rs). A PIN comes back as the password,
  * which replaces it as PAM_AUTHTOK for the modules that follow. Anything else is left alone. The module only ever returns
  * PAM_IGNORE, or PAM_AUTH_ERR for a PIN that was refused.
  */
@@ -42,15 +42,15 @@
 
 /* The tests point these somewhere else */
 #ifndef SOCKET_PATH
-#define SOCKET_PATH "/run/oculus-pin.sock"
+#define SOCKET_PATH "/run/orbylis-pin.sock"
 #endif
 #ifndef RUNTIME_ROOT
 #define RUNTIME_ROOT "/run/user"
 #endif
 #ifndef AGENT_PATH
-#define AGENT_PATH "/usr/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit"
+#define AGENT_PATH "/usr/libexec/policykit-1-pantheon/org.orbylis.desktop.agent-polkit"
 #endif
-#define AGENT_UNIT "io.elementary.desktop.agent-polkit.service"
+#define AGENT_UNIT "org.orbylis.desktop.agent-polkit.service"
 #define BUFFER_SIZE 4096
 
 /* Sends verb, user and, if given, input. Returns the length of the reply, which is NUL terminated, or -1. */
@@ -164,7 +164,7 @@ caller_is_local (void)
     pid_t caller = getppid ();
 
     /* The compositor marks the session while a remote desktop client is connected */
-    snprintf (path, sizeof path, RUNTIME_ROOT "/%u/oculus-remote-client", (unsigned) uid);
+    snprintf (path, sizeof path, RUNTIME_ROOT "/%u/orbylis-remote-client", (unsigned) uid);
     if (access (path, F_OK) == 0 || errno != ENOENT) {
         /* Not being able to tell is as good as a remote client: the password still works */
         return 0;
@@ -220,7 +220,7 @@ pam_sm_authenticate (pam_handle_t *handle, int flags, int argc, const char **arg
 
     length = request ("unlock", user, input, reply);
     if (length < 0) {
-        pam_syslog (handle, LOG_WARNING, "cannot reach oculus-pin");
+        pam_syslog (handle, LOG_WARNING, "cannot reach orbylis-pin");
     } else if (strcmp (reply, "unlocked") == 0 && (size_t) length > strlen (reply) + 1) {
         if (pam_set_item (handle, PAM_AUTHTOK, reply + strlen (reply) + 1) != PAM_SUCCESS) {
             result = PAM_AUTH_ERR;

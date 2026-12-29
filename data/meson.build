@@ -9,26 +9,26 @@ configure_file(
 )
 
 configure_file(
-    input: 'oculus-passkeys.service.in',
-    output: 'oculus-passkeys.service',
+    input: 'orbylis-passkeys.service.in',
+    output: 'orbylis-passkeys.service',
     configuration: configuration,
     install_dir: prefix / 'lib' / 'systemd' / 'user'
 )
 
 configure_file(
-    input: 'com.oculusdesktop.KeyringCloudSync.service.in',
-    output: 'com.oculusdesktop.KeyringCloudSync.service',
+    input: 'org.orbylis.KeyringCloudSync.service.in',
+    output: 'org.orbylis.KeyringCloudSync.service',
     configuration: configuration,
     install_dir: datadir / 'dbus-1' / 'services'
 )
 
-install_data('com.oculusdesktop.keyring.desktop', install_dir: datadir / 'applications')
-install_data('com.oculusdesktop.keyring.metainfo.xml', install_dir: datadir / 'metainfo')
-install_data('com.oculusdesktop.keyring.gschema.xml', install_dir: datadir / 'glib-2.0' / 'schemas')
+install_data('org.orbylis.keyring.desktop', install_dir: datadir / 'applications')
+install_data('org.orbylis.keyring.metainfo.xml', install_dir: datadir / 'metainfo')
+install_data('org.orbylis.keyring.gschema.xml', install_dir: datadir / 'glib-2.0' / 'schemas')
 
 configure_file(
-    input: 'com.oculusdesktop.keyring.unlock.desktop.in',
-    output: 'com.oculusdesktop.keyring.unlock.desktop',
+    input: 'org.orbylis.keyring.unlock.desktop.in',
+    output: 'org.orbylis.keyring.unlock.desktop',
     configuration: configuration,
     install_dir: get_option('sysconfdir') / 'xdg' / 'autostart'
 )

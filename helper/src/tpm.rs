@@ -1,4 +1,4 @@
-//! The TPM, through tpm2-tools: what PIN sign-in (`oculus-pin`) and passkeys (`oculus-passkey`) share.
+//! The TPM, through tpm2-tools: what PIN sign-in (`orbylis-pin`) and passkeys (`orbylis-passkey`) share.
 
 use std::{
     fs,
