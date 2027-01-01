@@ -2,8 +2,10 @@
 //! connection as stdin and stdout.
 //!
 //! The PIN authorises a decryption key inside the TPM, and the account password is encrypted to that key.
-//! `pam_orbylis_pin.so`, used by the login screen and lock screen only, turns a PIN back into the password; homed,
-//! `pam_unix` and the keyring see an ordinary sign-in. Because encrypting needs only the public half, a new password can
+//! `pam_orbylis_pin.so`, used by the login screen, lock screen and PolicyKit prompts only, checks the PIN here. Where it
+//! runs as root (greetd, polkit) it gets the password back; homed, `pam_unix` and the keyring see an ordinary sign-in.
+//! The lock screen runs as the user, and only learns that the PIN was right: the password never goes to anyone but root,
+//! or any program of the user's could ask for it. Because encrypting needs only the public half, a new password can
 //! be stored without the PIN.
 //!
 //! A request is NUL-separated fields, ended by shutting down the write side:
@@ -15,7 +17,8 @@
 //!   `wrong-password` or `error`.
 //! * `remove\0USER`: `ok`.
 //! * `unlock\0USER\0INPUT`: `password` (the input is the password), `pass` (not a PIN), `unlocked\0PASSWORD`, `wrong`,
-//!   `blocked`, `stale`, `unusable` or `error`.
+//!   `blocked`, `stale`, `unusable` or `error`. Callers other than root get
+//!   `verified` instead of `unlocked` and the password.
 //!
 //! All but `status` are for root and the account itself.
 
@@ -353,6 +356,7 @@ fn unlock(
     account: &Account,
     store: &Store,
     input: &[u8],
+    peer: u32,
     unseal: impl FnOnce(&Store, &[u8]) -> Result<Unsealed>,
 ) -> Result<Secret> {
     let stale = store.stale(account)?;
@@ -377,6 +381,9 @@ fn unlock(
     match unseal(store, input)? {
         Unsealed::Secret(password) if password_matches(account, &password) => {
             store.set_failures(0)?;
+            if peer != 0 {
+                return Ok(reply("verified"));
+            }
             let mut answer = reply("unlocked");
             answer.push(0);
             answer.extend_from_slice(&password);
@@ -442,7 +449,7 @@ fn handle(request: &[u8], peer: u32) -> Result<Secret> {
         (b"unlock", [input]) => {
             let store = Store::new(user)?;
             let _lock = store.lock()?;
-            unlock(&account, &store, input, |store, pin| PinKeys::new()?.decrypt(pin, store))
+            unlock(&account, &store, input, peer, |store, pin| PinKeys::new()?.decrypt(pin, store))
         }
         _ => Err("unknown request".into()),
     }
@@ -539,8 +546,8 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let store = enrolled_store(directory.path());
         store.set_failures(MAX_FAILURES).unwrap();
-        assert_eq!(&unlock(&test_account(), &store, b"typo", never).unwrap()[..], b"pass");
-        assert_eq!(&unlock(&test_account(), &store, PASSWORD, never).unwrap()[..], b"password");
+        assert_eq!(&unlock(&test_account(), &store, b"typo", 0, never).unwrap()[..], b"pass");
+        assert_eq!(&unlock(&test_account(), &store, PASSWORD, 0, never).unwrap()[..], b"password");
         assert_eq!(store.failures(), 0);
     }
 
@@ -548,8 +555,19 @@ mod tests {
     fn right_pin_gives_the_password() {
         let directory = tempfile::tempdir().unwrap();
         let store = enrolled_store(directory.path());
-        let answer = unlock(&test_account(), &store, b"274981", sealed(PASSWORD)).unwrap();
+        let answer = unlock(&test_account(), &store, b"274981", 0, sealed(PASSWORD)).unwrap();
         assert_eq!(&answer[..], b"unlocked\0correct horse");
+        assert_eq!(store.failures(), 0);
+    }
+
+    #[test]
+    fn only_root_is_given_the_password() {
+        let directory = tempfile::tempdir().unwrap();
+        let store = enrolled_store(directory.path());
+        store.set_failures(MAX_FAILURES - 1).unwrap();
+        // The account itself, which is what the lock screen runs as
+        let answer = unlock(&test_account(), &store, b"274981", 1000, sealed(PASSWORD)).unwrap();
+        assert_eq!(&answer[..], b"verified");
         assert_eq!(store.failures(), 0);
     }
 
@@ -559,16 +577,16 @@ mod tests {
         let store = enrolled_store(directory.path());
         for attempt in 1..=MAX_FAILURES {
             let expected: &[u8] = if attempt < MAX_FAILURES { b"wrong" } else { b"blocked" };
-            assert_eq!(&unlock(&test_account(), &store, b"111111", sealed(PASSWORD)).unwrap()[..], expected);
+            assert_eq!(&unlock(&test_account(), &store, b"111111", 0, sealed(PASSWORD)).unwrap()[..], expected);
         }
-        assert_eq!(&unlock(&test_account(), &store, b"274981", never).unwrap()[..], b"blocked");
+        assert_eq!(&unlock(&test_account(), &store, b"274981", 0, never).unwrap()[..], b"blocked");
     }
 
     #[test]
     fn changed_password_drops_the_pin() {
         let directory = tempfile::tempdir().unwrap();
         let store = enrolled_store(directory.path());
-        let answer = unlock(&test_account(), &store, b"274981", sealed(b"old password")).unwrap();
+        let answer = unlock(&test_account(), &store, b"274981", 0, sealed(b"old password")).unwrap();
         assert_eq!(&answer[..], b"stale");
         assert!(!store.enrolled());
     }
@@ -580,10 +598,10 @@ mod tests {
         fs::write(store.hash_file(), "$6$another$hash").unwrap();
         // A PIN is refused without asking the TPM, and it stays known as out of date
         for _ in 0..2 {
-            assert_eq!(&unlock(&test_account(), &store, b"274981", never).unwrap()[..], b"stale");
+            assert_eq!(&unlock(&test_account(), &store, b"274981", 0, never).unwrap()[..], b"stale");
         }
         assert!(!store.enrolled());
-        assert_eq!(&unlock(&test_account(), &store, PASSWORD, never).unwrap()[..], b"password");
+        assert_eq!(&unlock(&test_account(), &store, PASSWORD, 0, never).unwrap()[..], b"password");
         assert!(store.stale(&test_account()).unwrap());
     }
 

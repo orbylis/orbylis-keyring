@@ -26,8 +26,8 @@ sign-in, leaves `/run/orbylis-vault/<uid>` naming the logind session. It counts 
 ## PIN sign-in
 
 With a TPM, a PIN of 4 to 12 digits can stand in for the password. The PIN authorises a decryption key inside the TPM,
-and the password is encrypted to that key. `pam_orbylis_pin.so` turns the PIN back into the password, so `systemd-homed`, `pam_unix` and the keyring see an ordinary sign-in, and the password keeps
-working. `systemd-homed` has no PIN of its own, and its token and recovery key methods would either be accepted by every
+and the password is encrypted to that key. At the login screen and in PolicyKit prompts, which run as root, `pam_orbylis_pin.so` turns the PIN back into the password, so `systemd-homed`, `pam_unix` and the keyring see an ordinary sign-in, and the password keeps
+working. The lock screen runs as the user, so it is only told that the PIN was right: nobody but root is ever given the password. `systemd-homed` has no PIN of its own, and its token and recovery key methods would either be accepted by every
 PAM service or stop password changes.
 
 `orbylis-pin.socket` starts one `orbylis-pin` per request; only root and the account itself can enrol, remove or try a PIN.
@@ -42,8 +42,8 @@ sign-in uses, and a lock screen that takes remote input (RDP) must use a PAM ser
 
 `greetd` PAM: `orbylis-keyring-pam-auth` after `system-auth`, and `orbylis-keyring skip-pam-oo7` before the `pam_oo7`
 session line. The auth hook needs the SELinux label `xdm_unconfined_exec_t`.
-`greetd` and `pantheon-screenlock` PAM: `auth [success=ignore ignore=ignore default=die] pam_orbylis_pin.so` before
-`system-auth`. `polkit-1` PAM: the same line with `local-only` (SSH callers and RDP sessions are refused; gala marks an
+`greetd` PAM: `auth [success=ignore ignore=ignore default=die] pam_orbylis_pin.so` before
+`system-auth`. `pantheon-screenlock` PAM: the same line with `success=done`, so that a right PIN ends the stack. `polkit-1` PAM: the same line with `local-only` (SSH callers and RDP sessions are refused; gala marks an
 RDP client with `$XDG_RUNTIME_DIR/orbylis-remote-client`). The Pantheon polkit agent is a user service with no logind
 session, so `local-only` accepts it, and only it, when its user's graphical session is local. `polkit-agent-helper.socket`
 must stay disabled: a helper it starts is refused. `orbylis-pin.socket` enabled by preset, and a SELinux rule for `greetd` to reach it.

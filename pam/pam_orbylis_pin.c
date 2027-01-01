@@ -7,6 +7,10 @@
  *
  *     auth [success=ignore ignore=ignore default=die] pam_orbylis_pin.so
  *
+ * and in a service that does not run as root, the lock screen's, as
+ *
+ *     auth [success=done ignore=ignore default=die] pam_orbylis_pin.so
+ *
  * A service that remote callers can also reach (polkit-1: pkttyagent over SSH, or an RDP client in the graphical session)
  * adds the argument local-only. The PIN is then only taken when the caller is local, and the compositor has not said
  * that a remote desktop client is connected (it creates $XDG_RUNTIME_DIR/orbylis-remote-client). Otherwise the module
@@ -19,9 +23,10 @@
  *
  * A helper started by polkit-agent-helper.socket (not enabled in Orbylis Desktop) is a child of systemd, and is refused.
  *
- * The answer to the prompt is sent to orbylis-pin (see helper/src/bin/orbylis-pin.rs). A PIN comes back as the password,
- * which replaces it as PAM_AUTHTOK for the modules that follow. Anything else is left alone. The module only ever returns
- * PAM_IGNORE, or PAM_AUTH_ERR for a PIN that was refused.
+ * The answer to the prompt is sent to orbylis-pin (see helper/src/bin/orbylis-pin.rs). For root, a PIN comes back as the
+ * password, which replaces it as PAM_AUTHTOK for the modules that follow, and the module returns PAM_IGNORE. Anyone else
+ * is only told that the PIN was right, and the module returns PAM_SUCCESS: that is the authentication. Anything but a PIN
+ * is left alone (PAM_IGNORE), and a PIN that was refused is PAM_AUTH_ERR.
  */
 
 #include <errno.h>
@@ -225,6 +230,8 @@ pam_sm_authenticate (pam_handle_t *handle, int flags, int argc, const char **arg
         if (pam_set_item (handle, PAM_AUTHTOK, reply + strlen (reply) + 1) != PAM_SUCCESS) {
             result = PAM_AUTH_ERR;
         }
+    } else if (strcmp (reply, "verified") == 0) {
+        result = PAM_SUCCESS;
     } else if (strcmp (reply, "wrong") == 0) {
         refusal = "Wrong PIN";
     } else if (strcmp (reply, "blocked") == 0) {

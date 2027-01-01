@@ -371,6 +371,19 @@ pin_becomes_password (Fixture *f, gconstpointer data)
     g_assert_cmpint (pam_sm_setcred (NULL, 0, 0, NULL), ==, PAM_IGNORE);
 }
 
+/* What the lock screen gets: the PIN was right, and there is no password to pass on */
+static void
+pin_verified (Fixture *f, gconstpointer data)
+{
+    (void) data;
+
+    f->unlock = "verified";
+    f->unlock_length = strlen (f->unlock);
+    g_assert_cmpint (authenticate (FALSE), ==, PAM_SUCCESS);
+    g_assert_null (pam.authtok);
+    g_assert_null (pam.error);
+}
+
 static void
 refusals (Fixture *f, gconstpointer data)
 {
@@ -454,6 +467,7 @@ main (int argc, char *argv[])
     ADD (agent);
     ADD (remote_client);
     ADD (pin_becomes_password);
+    ADD (pin_verified);
     ADD (refusals);
     ADD (left_alone);
     ADD (no_service);
