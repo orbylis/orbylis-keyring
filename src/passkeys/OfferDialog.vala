@@ -56,10 +56,13 @@ public class Passkeys.OfferDialog : Granite.MessageDialog {
         content.append (note);
         custom_bin.append (content);
 
-        add_button (_("Skip"), Gtk.ResponseType.REJECT);
+        var skip = add_button (_("Skip"), Gtk.ResponseType.REJECT);
         var enable = add_button (_("Enable"), Gtk.ResponseType.ACCEPT);
         enable.add_css_class (Granite.CssClass.SUGGESTED);
-        set_default_response (Gtk.ResponseType.ACCEPT);
+        set_default_response (Gtk.ResponseType.REJECT);
+        // This follows saving a password, often with Return: pressing it again must not turn on a paid service. The
+        // toolkit would focus the button added last.
+        skip.grab_focus ();
     }
 
     public async Answer ask (Cancellable? cancellable) {
